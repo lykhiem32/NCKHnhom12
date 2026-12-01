@@ -1,0 +1,10 @@
+CREATE DATABASE IF NOT EXISTS qr_attendance CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE qr_attendance;
+CREATE TABLE users(id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(100) NOT NULL,email VARCHAR(150) UNIQUE NOT NULL,password VARCHAR(255) NOT NULL,role ENUM('admin','teacher','student') NOT NULL);
+CREATE TABLE classes(id INT AUTO_INCREMENT PRIMARY KEY,name VARCHAR(100) NOT NULL,subject VARCHAR(100) NOT NULL,teacher_id INT NOT NULL,FOREIGN KEY(teacher_id) REFERENCES users(id));
+CREATE TABLE enrollments(class_id INT,student_id INT,PRIMARY KEY(class_id,student_id),FOREIGN KEY(class_id) REFERENCES classes(id) ON DELETE CASCADE,FOREIGN KEY(student_id) REFERENCES users(id));
+CREATE TABLE sessions(id INT AUTO_INCREMENT PRIMARY KEY,class_id INT NOT NULL,token CHAR(32) UNIQUE NOT NULL,expires DATETIME NOT NULL,FOREIGN KEY(class_id) REFERENCES classes(id) ON DELETE CASCADE);
+CREATE TABLE attendance(session_id INT,student_id INT,marked DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,status ENUM('present','late','absent') DEFAULT 'present',PRIMARY KEY(session_id,student_id),FOREIGN KEY(session_id) REFERENCES sessions(id) ON DELETE CASCADE,FOREIGN KEY(student_id) REFERENCES users(id));
+INSERT INTO users(name,email,password,role) VALUES ('Quản trị','admin@example.test','$2y$12$KG85yTsycMyv3eUQcW4GgeVqURgFPQpLRFB.Mc02.fwqYknA6nWCG','admin'),('Giảng viên','teacher@example.test','$2y$12$KG85yTsycMyv3eUQcW4GgeVqURgFPQpLRFB.Mc02.fwqYknA6nWCG','teacher'),('Sinh viên','student@example.test','$2y$12$KG85yTsycMyv3eUQcW4GgeVqURgFPQpLRFB.Mc02.fwqYknA6nWCG','student');
+INSERT INTO classes(name,subject,teacher_id) VALUES ('DH24PM','Phát triển ứng dụng web',2);
+INSERT INTO enrollments VALUES (1,3);
